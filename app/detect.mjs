@@ -70,7 +70,8 @@ export function createDetector() {
     if (lastRun.length <= episode.number.length) return null;
     episode.number = lastRun;
     episode.progress = now;
-    if (now - episode.started >= 3000 && !episode.reminded) {
+    if (episode.reminded) return 'continued-digits';
+    if (now - episode.started >= 3000) {
       episode.reminded = true;
       return 'digits-reminder';
     }

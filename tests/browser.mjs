@@ -126,8 +126,9 @@ try {
   await wait(3100);
   await speak('four nine two seven six');
   await until('document.querySelector(".warning")?.textContent.startsWith("Still")');
-  await speak('my OTP is four nine two seven six one');
+  await speak('four nine two seven six one');
   await screen('interrupt', '');
+  assert.match(await evaluate('document.querySelector(".call-copy").textContent'), /Call flagged/u);
   const anchor = await evaluate(`document.querySelector('.primary').getBoundingClientRect().bottom`);
   assert.equal(await evaluate('testMic'), null);
   await click('Check who’s calling');

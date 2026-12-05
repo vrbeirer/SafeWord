@@ -19,7 +19,7 @@ flowchart LR
     C -->|Name spelling or a labeled phone number| B
     C -->|Unexplained digit sequence| D[Show a warning]
     D -->|Digits continue after 3 seconds| E[Show a second warning]
-    E --> B
+    E -->|More digits after the second warning| F
     C -->|Private code, panic, or rapid agreement| F[Show STOP]
     F --> G[Choose a trusted person and ask the saved question]
     G -->|Answer matches| H[Finish the check]

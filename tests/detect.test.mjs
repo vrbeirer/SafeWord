@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDetector } from '../app/detect.mjs';
 
-test('a continuing unlabeled digit sequence produces two warnings without a takeover', () => {
+test('a continuing unlabeled digit sequence produces two warnings before flagging the call', () => {
   const detect = createDetector();
   assert.equal(detect('four nine two', false, 0), null);
   assert.equal(detect('four nine two seven', false, 600), 'digits-warning');
   assert.equal(detect('4927', false, 3700), null);
   assert.equal(detect('four nine two seven six', false, 3800), 'digits-reminder');
-  assert.equal(detect('four nine two seven six one', true, 3900), null);
+  assert.equal(detect('49276', false, 4200), null);
+  assert.equal(detect('four nine two seven six one', true, 4700), 'continued-digits');
 });
 
 test('separates digit labels from harmless spelling and phone numbers', () => {

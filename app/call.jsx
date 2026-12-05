@@ -11,6 +11,7 @@ import './call.css';
 const samplePage = ['sample', 'demo'].some(key => new URLSearchParams(location.search).get(key) === '1');
 const alerts = {
   private: 'That sounds like private information. Pause before you share anything else.',
+  'continued-digits': 'Call flagged. Stop sharing numbers and check who’s calling.',
   compliance: 'You’re agreeing quickly. Take a moment before you continue.',
   panic: 'You sound under pressure. Take a moment before you continue.'
 };
@@ -144,7 +145,7 @@ function CallDemo() {
     if (isSample) {
       setView('listening');
       const detect = createDetector();
-      const phrases = [[750, 'four nine two seven'], [4050, 'four nine two seven six'], [6425, 'my OTP is four nine two seven six one']];
+      const phrases = [[750, 'four nine two seven'], [4050, 'four nine two seven six'], [6425, 'four nine two seven six one']];
       const timers = phrases.map(([delay, transcript]) => setTimeout(() => {
         if (session.current.id !== id) return;
         const item = detect(transcript, false);
@@ -225,7 +226,7 @@ function CallDemo() {
           <p className="test-tip">Testing? Say “my OTP is” and read a made-up code.</p>
         </>}
         {view === 'listening' && <>
-          <p className="call-copy">{sample ? 'Try both warnings and the private information alert.' : 'Your speech stays on this device.'}</p>
+          <p className="call-copy">{sample ? 'See the warnings and how SafeWord flags a call.' : 'Your speech stays on this device.'}</p>
           <div className="meter"><Waveform sample={sample}/></div>
           <p className="warning" role="status">{warning}</p>
         </>}
