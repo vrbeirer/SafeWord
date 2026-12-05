@@ -9,6 +9,7 @@ export function Waveform({ sample }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const history = Array.from({ length: 57 }, () => 0);
     let live = true;
+    let connectRequested = false;
     let stream, context, analyser, buffer, frame;
     let last = 0;
 
@@ -56,14 +57,38 @@ export function Waveform({ sample }) {
         ink.globalAlpha = .32 + .66 * index / history.length;
         ink.fillRect((index + 1) * interval, (height - amplitude) / 2, 2, amplitude);
       });
-      frame = requestAnimationFrame(draw);
     }
 
-    if (!sample && !reduced.matches) void connect();
-    frame = requestAnimationFrame(draw);
+    function tick(now) {
+      draw(now);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (document.hidden) return;
+      if (reduced.matches) {
+        draw(performance.now());
+        return;
+      }
+      if (!sample && !connectRequested) {
+        connectRequested = true;
+        void connect();
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    const resize = new ResizeObserver(() => { if (reduced.matches) draw(performance.now()); });
+    resize.observe(canvas);
+    reduced.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
     return () => {
       live = false;
       cancelAnimationFrame(frame);
+      resize.disconnect();
+      reduced.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
       stream?.getTracks().forEach(track => track.stop());
       void context?.close().catch(() => {});
     };

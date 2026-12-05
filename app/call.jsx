@@ -210,7 +210,7 @@ function CallDemo() {
       <div className="call-body">
         {view === 'listening' && <div className="reading"><span className="dot"/> {sample ? 'Sample call' : 'Microphone active'}</div>}
         {view === 'interrupt' && <div className="alert-mark" aria-hidden="true"><span/><span/></div>}
-        <h1 ref={heading} tabIndex="-1" id="title">{titles[view]}</h1>
+        <h1 ref={heading} tabIndex="-1" id="title" aria-describedby={view === 'interrupt' ? 'stop-reason' : undefined}>{titles[view]}</h1>
         {view === 'people' && <>
           <p className="call-copy">Save a private question for each person you trust.</p>
           <ul className="people-list">{people.map(person => <li key={person.id}>
@@ -230,7 +230,7 @@ function CallDemo() {
           <div className="meter"><Waveform sample={sample}/></div>
           <p className="warning" role="status">{warning}</p>
         </>}
-        {view === 'interrupt' && <p className="call-copy">{alerts[reason]}</p>}
+        {view === 'interrupt' && <p className="call-copy" id="stop-reason">{alerts[reason]}</p>}
         {view === 'verify' && contact && <>
           <PersonSelect people={people} value={contact.id} onChange={setChecking} />
           <blockquote dir="auto">{contact.question}</blockquote>

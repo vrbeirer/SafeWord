@@ -31,6 +31,7 @@ export function listen(Recognition, { ready, signal, failed }) {
   let restart;
   let startedAt;
   recognition.processLocally = true;
+  if (recognition.processLocally !== true) throw new Error(speechUnavailable);
   recognition.lang = 'en-US';
   recognition.continuous = true;
   recognition.interimResults = true;

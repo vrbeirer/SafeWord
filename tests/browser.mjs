@@ -129,6 +129,7 @@ try {
   await speak('four nine two seven six one');
   await screen('interrupt', '');
   assert.match(await evaluate('document.querySelector(".call-copy").textContent'), /Call flagged/u);
+  assert(await evaluate('document.activeElement.id === "title" && document.getElementById(document.activeElement.getAttribute("aria-describedby")).textContent.includes("Call flagged")'));
   const anchor = await evaluate(`document.querySelector('.primary').getBoundingClientRect().bottom`);
   assert.equal(await evaluate('testMic'), null);
   await click('Check who’s calling');
