@@ -24,7 +24,7 @@ export async function prepareSpeech(report) {
   return Recognition;
 }
 
-export function listen(Recognition, { ready, trigger, failed }) {
+export function listen(Recognition, { ready, signal, failed }) {
   const recognition = new Recognition();
   const detect = createDetector();
   let active = true;
@@ -64,10 +64,11 @@ export function listen(Recognition, { ready, trigger, failed }) {
         continue;
       }
       const reason = detect(result[0].transcript, true);
-      if (reason) return trigger(reason);
+      if (reason) signal(reason);
+      if (!active) return;
     }
     const reason = interim && detect(interim, false);
-    if (reason) trigger(reason);
+    if (reason) signal(reason);
   };
   recognition.onerror = ({ error }) => {
     if (!active || error === 'no-speech' || error === 'aborted') return;

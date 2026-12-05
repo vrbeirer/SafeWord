@@ -4,7 +4,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const origin = process.env.SAFEWORD_URL ?? 'http://127.0.0.1:8766';
 const port = process.env.SAFEWORD_CDP ?? '9331';
-const live = process.argv.includes('--live');
 const output = process.env.SAFEWORD_CAPTURES;
 const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
 const ws = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
@@ -67,91 +66,109 @@ async function key(code) {
   await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: code, code });
 }
 
-const question = 'What did we name the mango tree?';
+const contacts = [
+  { name: 'Mira', role: 'Sister', question: 'What did we call our old radio?', answer: 'Juniper' },
+  { name: 'Ravi', role: 'Friend', question: 'Which park did we meet at?', answer: 'Lodhi Garden' }
+];
+
+function choose(name) {
+  return evaluate(`(()=>{const select=document.querySelector('select'); select.value=[...select.options].find(o=>o.textContent.startsWith(${JSON.stringify(name)})).value; select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+}
+
+async function addPerson(person, label) {
+  await click(label);
+  await screen('edit', '');
+  await evaluate(`Object.entries(${JSON.stringify(person)}).forEach(([key, value]) => document.querySelector('input[name="' + key + '"]').value = value)`);
+  await click('Save person');
+  await screen('people', '');
+  assert.match(await evaluate('document.body.innerText'), new RegExp(person.role));
+}
+
+function speak(transcript) {
+  return evaluate(`testMic.onresult({ resultIndex: 0, results: [{ 0: { transcript: ${JSON.stringify(transcript)} }, isFinal: false }] })`);
+}
+
 try {
   if (output) await mkdir(output, { recursive: true });
   await cdp('Runtime.enable');
   await cdp('Log.enable');
   await cdp('Network.enable');
   await cdp('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage' });
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 420, height: 760, deviceScaleFactor: 2, mobile: false });
-  await cdp('Page.navigate', { url: `${origin}/?demo=1` });
-  await screen('setup');
-  await evaluate(`document.querySelector('#question').value = ${JSON.stringify(question)};
-    document.querySelector('#answer').value = 'Sunday';
-    document.querySelector('#contact').value = 'Mom';`);
-  await click('Save and continue');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 410, height: 750, deviceScaleFactor: 2, mobile: false });
+  await cdp('Page.navigate', { url: `${origin}/demo/?sample=1` });
+  await screen('people', '');
+  await addPerson(contacts[0], 'Add a person');
+  await addPerson(contacts[1], '+ Add another person');
+  await screen('people', 'people');
+  await click('Continue');
   await screen('idle');
   await cdp('Page.reload');
-  await screen('idle', 'idle-restored');
-  if (!live) await evaluate(`
-    void Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: class TestSpeech {
-      static async available() { return 'available'; }
-      static async install() { return true; }
-      get processLocally() { return this.local; }
-      set processLocally(value) { this.local = value; }
-      start() {
-        if (!this.local) throw new Error('Local mode is required');
-        window.testMic = this;
-        this.onstart();
-      }
-      abort() { if (window.testMic === this) window.testMic = null; }
-    }});
-  `);
+  await until('document.querySelectorAll("select option").length === 3');
+  await choose('Ravi');
+  await evaluate(`void Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: class TestSpeech {
+    static async available() { return 'available'; }
+    static async install() { return true; }
+    get processLocally() { return this.local; }
+    set processLocally(value) { this.local = value; }
+    start() { if (!this.local) throw new Error('Local mode is required'); window.testMic = this; this.onstart(); }
+    abort() { if (window.testMic === this) window.testMic = null; }
+  }});`);
+  await click('Start listening');
+  await screen('listening', '');
+  await speak('P R A N A V');
+  await speak('my phone number is 9876543210');
+  assert.equal(await evaluate('document.querySelector(".warning").textContent'), '');
+  await speak('four nine two seven');
+  await until('document.querySelector(".warning")?.textContent.startsWith("Think")');
+  await wait(3100);
+  await speak('four nine two seven six');
+  await until('document.querySelector(".warning")?.textContent.startsWith("Still")');
+  await speak('my OTP is four nine two seven six one');
+  await screen('interrupt', '');
+  const anchor = await evaluate(`document.querySelector('.primary').getBoundingClientRect().bottom`);
+  assert.equal(await evaluate('testMic'), null);
+  await click('Check who’s calling');
+  await screen('verify', '');
+  assert.equal(await evaluate('document.querySelector("blockquote").textContent'), contacts[1].question);
+  await choose('Mira');
+  assert.equal(await evaluate('document.querySelector("blockquote").textContent'), contacts[0].question);
+  assert(!(await evaluate('document.body.innerText')).includes(contacts[0].answer));
+  assert.equal(await evaluate(`document.querySelector('.primary').getBoundingClientRect().bottom`), anchor);
+  await click('They didn’t know');
+  await screen('escape', '');
+  assert.equal(await evaluate(`document.querySelector('.primary').getBoundingClientRect().bottom`), anchor);
+  await click('Show call drop');
+  await screen('drop', '');
+  assert.match(await evaluate('document.body.innerText'), /SMS sent to Mira ✓\s+Simulation/u);
+  await until('!document.querySelector(".primary").disabled');
+  await click('Done');
+  await screen('idle', '');
 
-  for (let turn = 0; turn < (live ? 10 : 12); turn++) {
-    await click('Start listening');
-    await screen('listening', turn === 0 ? 'listening' : '', live ? 95000 : 5000);
-    const start = performance.now();
-    if (!live) {
-      const transcript = ['four nine two seven six one', 'yes haan okay', "I'm scared"][turn % 3];
-      await evaluate(`testMic.onresult({ resultIndex: 0, results: [{ 0: { transcript: ${JSON.stringify(transcript)} }, isFinal: false }] })`);
-    }
-    await screen('interrupt', turn === 0 ? 'interrupt' : '', live ? 12000 : 5000);
-    console.log(`Trigger ${turn + 1} after ${Math.round(performance.now() - start)} ms (${live ? 'since listening check' : 'from injected browser speech result'})`);
-    const reasons = ['You’re reading numbers out loud.', 'You’re agreeing quickly.', 'You sound under pressure.'];
-    const shown = await evaluate('document.querySelector(".intro").textContent');
-    assert(shown.startsWith(reasons[live ? 0 : turn % 3]));
-    if (!live) assert.equal(await evaluate('testMic'), null);
-    await click('Ask the codeword');
-    await screen('verify', turn === 0 ? 'verify' : '');
-    assert.equal(await evaluate("document.querySelector('h1').textContent"), question);
-    assert(!(await evaluate('document.body.innerText')).includes('Sunday'));
-    if (turn === 0) {
-      await click('They didn’t');
-      await screen('escape');
-      await click('Show call drop');
-      await screen('drop');
-      assert.match(await evaluate('document.body.innerText'), /SMS sent to Mom ✓\s+Simulation/u);
-      assert.equal(await evaluate('document.querySelector("button").disabled'), true);
-      await until('!document.querySelector("button").disabled');
-      await click('Done');
-    } else {
-      await click('They answered correctly');
-    }
-    await screen('idle', '');
-  }
-
+  await click('Play sample call');
+  await screen('listening', 'sample-listening');
+  await until('document.querySelector(".warning")?.textContent.startsWith("Think")');
+  await screen('listening', 'sample-warning');
+  await until('document.querySelector(".warning")?.textContent.startsWith("Still")');
+  await screen('listening', 'sample-reminder');
+  await screen('interrupt', 'sample-stop');
+  await click('Check who’s calling');
+  await screen('verify', 'sample-verify');
+  await click('They didn’t know');
+  await screen('escape', 'sample-escape');
+  await click('Show call drop');
+  await screen('drop', 'sample-drop');
+  await until('!document.querySelector(".primary").disabled');
+  await click('Done');
+  await screen('idle', '');
+  await evaluate(`SpeechRecognition.available = async () => 'unavailable'`);
+  await click('Start listening');
+  await until(`document.querySelector('[role="status"]')?.textContent.includes('desktop Google Chrome')`);
   await key('F8');
   await screen('interrupt', '');
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
-  await click('Ask the codeword');
-  await screen('verify', 'verify-desktop');
-  await click('They answered correctly');
-  await screen('idle', 'idle-desktop');
-  if (!live) {
-    await evaluate(`SpeechRecognition.available = async () => 'unavailable';`);
-    await click('Start listening');
-    await until(`document.querySelector('[role="status"]')?.textContent.includes('desktop Google Chrome')`);
-    assert.equal(await evaluate('testMic'), null);
-    await click('Run sample alert');
-    await screen('interrupt', '');
-  }
-  assert.deepEqual(JSON.parse(await evaluate(`localStorage.getItem('safeword.setup')`)), { question, answer: 'Sunday', contact: 'Mom' });
-  assert.equal(await evaluate('localStorage.length'), 1);
+
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('Browser flow passed with no unexpected requests or console errors.');
+  console.log('Verified two contacts, both selection points, two digit warnings, a private-data takeover, the sample call, and a stable action position.');
 } finally {
   ws.close();
 }

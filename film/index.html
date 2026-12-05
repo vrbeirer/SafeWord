@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SafeWord · One call. One pause.</title>
+  <script src="gsap.min.js"></script>
+  <style>
+    @font-face { font-family: 'Film'; src: url('manrope.woff2') format('woff2'); font-weight: 200 800; }
+    * { box-sizing: border-box; }
+    html,body { width: 1920px; height: 1080px; padding: 0; margin: 0; overflow: hidden; }
+    body { background: #ffffff; color: #202d3b; font-family: 'Film', sans-serif; }
+    #film { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+    .scene { position: absolute; inset: 0; }
+    .grid { position: absolute; inset: 0; background-image: linear-gradient(#365b8216 1px,transparent 1px),linear-gradient(90deg,#365b8216 1px,transparent 1px); background-size: 96px 96px; }
+    .frame { position: absolute; inset: 64px; border: 1px solid #365b8242; pointer-events: none; }
+    p,h1,h2 { margin:0; }
+    .small { text-transform: uppercase; letter-spacing: .13em; font: 560 28px/1.4 Consolas,monospace; }
+    .brand { display: flex; align-items: center; gap: 12px; color: inherit; font-weight: 800; letter-spacing: -.075em; }
+    .brand svg { width: 66px; height: 61px; color: #365b82; }
+    #problem { background: #ffffff; }
+    .problem-copy { position: absolute; top: 185px; left: 128px; width: 1300px; }
+    .problem-copy .small { color: #365b82; }
+    .problem-copy h1 { margin-top: 30px; font-size: 149px; font-weight: 790; line-height: .96; letter-spacing: -.09em; }
+    .problem-copy p:last-child { color: #4d6073; margin-top: 32px; font-size: 40px; letter-spacing: -.025em; }
+    .signal { position: absolute; inset: 670px 0 0; width: 100%; height: 300px; }
+    .signal path { stroke: #365b82; stroke-width: 2; fill: none; }
+    #show { background: #f4f8fb; }
+    #show .shade { position: absolute; inset: 0; background: #faebef; }
+    #show .topline { position: absolute; top: 98px; left: 112px; width: 900px; justify-content: space-between; display: flex; align-items: center; }
+    #show .topline .brand { font-size: 43px; }
+    #show .topline .small { color: #4d6073; }
+    .phone { position: absolute; top: 67px; right: 128px; width: 508px; height: 946px; border: 2px solid #a5b8ca; background: #ffffff; border-radius: 39px; overflow: hidden; }
+    .phone video { width: 100%; height: 100%; object-fit: cover; display:block; }
+    .copy { position: absolute; left: 112px; top: 358px; width: 1080px; }
+    .copy .small { color: #365b82; margin-bottom: 27px; }
+    .copy h2 { font-size: 112px; font-weight: 770; line-height: .96; letter-spacing: -.086em; }
+    .copy p:last-child { max-width: 760px; color: #4d6073; margin-top: 32px; font-size: 35px; line-height: 1.33; letter-spacing: -.031em; }
+    .copy.stop { color: #922e43; }
+    .copy.stop .small, .copy.stop p:last-child { color: #922e43; }
+    .copy.stop h2 { font-size: 190px; }
+    .meter-line { position: absolute; left: 112px; bottom: 111px; width: 870px; height: 1px; background: #a7bfd2; }
+    .meter-line i { display:block; width: 100%; height: 2px; background: #365b82; transform-origin: left; }
+    #close { background: #ffffff; color: #202d3b; }
+    #close .frame { border-color:#a8bed0; }
+    #close .brand { position: absolute; left: 148px; top: 342px; gap: 30px; font-size: 182px; }
+    #close .brand svg { width: 214px; height: 192px; color: #365b82; }
+    #close p { position: absolute; left: 181px; top: 577px; font-size: 48px; font-weight: 680; letter-spacing: -.065em; }
+    #close .small { position: absolute; left: 181px; top: 823px; }
+  </style>
+</head>
+<body>
+  <main id="film" data-composition-id="safeword" data-width="1920" data-height="1080" data-start="0" data-duration="30">
+    <svg width="0" height="0" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 44 40"><path d="M2 24 12 10h7L9 24h8l-5 7H2zm21-18h6v29h-6zm10 0h6v29h-6z" fill="currentColor"/></symbol></defs></svg>
+    <section class="scene" id="problem">
+      <div class="grid"></div><div class="frame"></div>
+      <div class="problem-copy"><p class="small">Incoming call</p><h1>“Read me<br>the code.”</h1><p>A caller only needs a few seconds.</p></div>
+      <svg class="signal" viewBox="0 0 1920 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </section>
+    <section class="scene" id="show">
+      <div class="grid"></div><div class="shade"></div>
+      <div class="topline"><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>SafeWord</div><p class="small">Sample call</p></div>
+      <article class="copy" id="listen"><p class="small">During the call</p><h2>Hear the<br>pressure.</h2><p>SafeWord listens for risky moments.</p></article>
+      <article class="copy" id="warn"><p class="small">When digits keep coming</p><h2>First a nudge.<br>Then another.</h2><p>It gives you a moment to think.</p></article>
+      <article class="copy stop" id="stop"><p class="small">Private code detected</p><h2>STOP.</h2><p>Pause before you say anything else.</p></article>
+      <article class="copy" id="verify"><p class="small">Check who’s calling</p><h2>Ask something<br>only they know.</h2><p>Pick a trusted person and ask your private question.</p></article>
+      <article class="copy" id="escape"><p class="small">If the answer is wrong</p><h2>Give yourself<br>room to leave.</h2><p>The demo shows a simulated call drop and SMS.</p></article>
+      <div class="meter-line"><i></i></div>
+      <div class="phone"><video id="device" class="clip" data-start="4" data-duration="21" data-track-index="1" src="capture.mp4" muted playsinline></video></div>
+    </section>
+    <section class="scene" id="close"><div class="frame"></div><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>SafeWord</div><p>Speech stays on your device.</p><div class="small">Stop before you share</div></section>
+    <audio id="score" class="clip" data-start="0" data-duration="30" data-track-index="2" src="score.wav"></audio>
+  </main>
+  <script>
+    const svg = document.querySelector('.signal');
+    for (let row = 0; row < 13; row++) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      let d = '';
+      for (let i = 0; i <= 200; i++) {
+        const x = i * 9.6;
+        const envelope = Math.exp(-((i - 122) ** 2) / 2100);
+        const y = 158 + row * 3.1 + envelope * (Math.sin(i * .18 + row * .32) * 51 + Math.sin(i * .52 - row * .19) * 17);
+        d += `${i ? ' L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      line.setAttribute('d', d);
+      line.setAttribute('opacity', `${0.12 + row * .032}`);
+      svg.append(line);
+    }
+    gsap.set('#show, #close, #show .shade, #warn, #stop, #verify, #escape', { autoAlpha: 0 });
+    const tl = gsap.timeline({ paused: true });
+    tl.from('.problem-copy h1', { y: 28, duration: .54, ease: 'power3.out' }, 0)
+      .from('.problem-copy p:last-child', { autoAlpha: 0, y: 16, duration: .45 }, .42)
+      .fromTo('.signal', { x: -70 }, { x: 60, duration: 4, ease: 'none' }, 0)
+      .set('#problem', { autoAlpha: 0 }, 4)
+      .set('#show', { autoAlpha: 1 }, 4)
+      .from('.phone', { y: 26, duration: .65, ease: 'power3.out' }, 4)
+      .fromTo('.meter-line i', { scaleX: 0 }, { scaleX: 1, duration: 20.8, ease: 'none' }, 4);
+
+    function replace(previous, next, start) {
+      tl.set(previous, { autoAlpha: 0 }, start)
+        .set(next, { autoAlpha: 1 }, start)
+        .from(next, { y: 26, duration: .45, ease: 'power3.out', immediateRender: false }, start);
+    }
+
+    replace('#listen', '#warn', 6.6);
+    replace('#warn', '#stop', 11.35);
+    tl.set('#show .shade', { autoAlpha: 1 }, 11.35)
+      .set('.topline', { autoAlpha: 0 }, 11.35)
+      .set('#show .shade', { autoAlpha: 0 }, 14.2)
+      .set('.topline', { autoAlpha: 1 }, 14.2);
+    replace('#stop', '#verify', 14.2);
+    replace('#verify', '#escape', 18.55);
+    tl.set('#show', { autoAlpha: 0 }, 25)
+      .set('#close', { autoAlpha: 1 }, 25)
+      .from('#close .brand', { y: 26, duration: .64, ease: 'power3.out', immediateRender: false }, 25)
+      .from('#close p, #close .small', { autoAlpha: 0, y: 18, duration: .48, stagger: .11, immediateRender: false }, 25.2)
+      .set('#close', { opacity: 1 }, 30);
+    window.__timelines = { safeword: tl };
+  </script>
+</body>
+</html>

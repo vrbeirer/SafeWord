@@ -1,24 +1,24 @@
 # SafeWord
 
-SafeWord listens for spoken digit sequences, rapid agreement, and panic phrases. It pauses listening at the first match and shows your private question. If the caller cannot answer, SafeWord can display a simulated call drop and SMS confirmation.
+SafeWord listens for signs that a caller is pressuring you to share private information. It gives a gentle warning for an unexplained digit sequence, a second warning if you’re still reading digits after three seconds, and a full-screen pause when it recognizes signs of sensitive information. Signs of panic and rapid agreement can also trigger the pause.
 
-[Open SafeWord](https://safeword-tau.vercel.app/)
+[Open SafeWord](https://safeword-tau.vercel.app/) · [Live demo](https://safeword-tau.vercel.app/demo/) · [Sample call](https://safeword-tau.vercel.app/demo/?sample=1)
+
+## Try it
+
+1. Save a name, relationship, and private question and answer for each trusted person.
+2. Open the demo directly in an up-to-date desktop Google Chrome tab. Pick a person now or after an alert. Start listening and let Chrome download its English speech pack if prompted.
+3. Spell a name or say “my phone number is” followed by a made-up number. Then say “my OTP is four nine two seven six one” to try the full alert.
+4. Pick who you’re checking, ask the saved question, and try the simulated call drop and SMS. Use **Play sample call** from the sample link if the microphone is unavailable.
+
+SafeWord processes speech on-device and saves trusted people in the browser. A phone app that can alert someone during a real call is the next milestone. The current browser demo can be opened alongside a call with headphones. Test microphone sharing on the device you’ll present with.
 
 ## Run locally
 
 ```powershell
-python -m http.server 8765 --bind 127.0.0.1 --directory app
+npm ci
+npm run dev
+npm test
 ```
 
-Open [SafeWord on localhost](http://127.0.0.1:8765/) directly in an up-to-date desktop Google Chrome tab. Embedded previews and browsers without on-device speech support can report that private listening is unavailable. The first start may download Chrome’s English speech pack. Grant microphone permission and use headphones to keep the caller’s audio out of the microphone. Test phone or video call microphone access on the device you’ll present with.
-
-SafeWord uses only the browser’s local speech recognition mode. The web page cannot end a call in another app or distinguish speakers in the microphone feed. The escape screen and SMS are simulations. Setup stores three fields on the device. Clear site data to reset them.
-
-## Demo
-
-1. Set up a secret question, answer, and contact. Select **Start listening** and wait for **Listening**.
-2. Say “four nine two seven six one.” Repeat the demo at least ten times on the stage device. Time from the fourth digit to the interrupt.
-3. Select **Ask the codeword**, then **They didn’t**, then **Show call drop**. The simulated SMS confirmation uses your contact’s name.
-4. If private listening fails, open [demo mode](http://127.0.0.1:8765/?demo=1) and select **Run sample alert** after the error. You can also press **F8** after setup. Both open the same interrupt screen.
-
-Run detector tests with `node --test tests/detect.test.mjs`. Vercel deploys the `main` branch using the included configuration, which publishes only `app/`.
+Vercel builds the static React app from `main` using `npm run build`. The landing page and demo are separate pages. The [film plan](film/plan.md) describes the new 30-second cut, which records the demo’s labeled sample call.
