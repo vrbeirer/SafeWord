@@ -139,6 +139,14 @@ try {
   await screen('verify', 'verify-desktop');
   await click('They answered correctly');
   await screen('idle', 'idle-desktop');
+  if (!live) {
+    await evaluate(`SpeechRecognition.available = async () => 'unavailable';`);
+    await click('Start listening');
+    await until(`document.querySelector('[role="status"]')?.textContent.includes('desktop Google Chrome')`);
+    assert.equal(await evaluate('testMic'), null);
+    await click('Run sample alert');
+    await screen('interrupt', '');
+  }
   assert.deepEqual(JSON.parse(await evaluate(`localStorage.getItem('safeword.setup')`)), { question, answer: 'Sunday', contact: 'Mom' });
   assert.equal(await evaluate('localStorage.length'), 1);
   assert.deepEqual(errors, []);

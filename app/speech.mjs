@@ -1,13 +1,15 @@
 import { createDetector } from './detect.mjs';
 
+export const speechUnavailable = 'Private listening is unavailable here. Open SafeWord directly in an up-to-date desktop Google Chrome tab.';
+
 export async function prepareSpeech(report) {
   const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   if (!Recognition?.available || !Recognition.install || !('processLocally' in Recognition.prototype)) {
-    throw new Error('Open SafeWord in a recent version of Chrome to listen privately.');
+    throw new Error(speechUnavailable);
   }
   const options = { langs: ['en-US'], processLocally: true };
   const availability = await Recognition.available(options);
-  if (availability === 'unavailable') throw new Error('Private speech recognition is unavailable on this device.');
+  if (availability === 'unavailable') throw new Error(speechUnavailable);
   if (availability !== 'available') {
     report('Downloading the private speech pack…');
     let deadline;

@@ -1,4 +1,4 @@
-import { listen, prepareSpeech } from './speech.mjs';
+import { listen, prepareSpeech, speechUnavailable } from './speech.mjs';
 
 const app = document.querySelector('#app');
 const storageKey = 'safeword.setup';
@@ -77,12 +77,14 @@ function setup() {
 }
 
 function idle(message = '', focus = true) {
+  const useDemo = demo && Boolean(message);
   show('idle', `
     <h1 id="title" tabindex="-1">Pause before you share.</h1>
     <p class="intro">Use headphones and start listening before a call.</p>
     <div class="actions"></div>
     <p class="status" role="status"></p>`, focus);
-  app.querySelector('.actions').append(action('Start listening', start));
+  app.querySelector('.actions').append(useDemo ? action('Run sample alert', () => interrupt('digits')) : action('Start listening', start));
+  if (useDemo) app.querySelector('.intro').textContent = 'Try the alert with a sample trigger.';
   app.querySelector('.status').textContent = message;
 }
 
@@ -118,7 +120,7 @@ async function start() {
       failed: message => { disarm(); idle(message); }
     });
   } catch (error) {
-    if (session === attempt) idle(error instanceof DOMException ? 'Private listening is unavailable. Check your browser permissions and try again.' : error.message);
+    if (session === attempt) idle(error instanceof DOMException ? speechUnavailable : error.message);
   }
 }
 
