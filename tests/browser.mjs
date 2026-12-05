@@ -22,7 +22,10 @@ ws.onmessage = ({ data }) => {
   }
   if (reply.method === 'Runtime.exceptionThrown') errors.push(reply.params.exceptionDetails.text);
   if (reply.method === 'Log.entryAdded' && reply.params.entry.level === 'error') errors.push(reply.params.entry.text);
-  if (reply.method === 'Network.requestWillBeSent' && !reply.params.request.url.startsWith(`${origin}/`)) external.push(reply.params.request.url);
+  if (reply.method === 'Network.requestWillBeSent') {
+    const url = new URL(reply.params.request.url);
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== origin) external.push(url.href);
+  }
 };
 
 function cdp(method, params = {}) {
@@ -166,9 +169,34 @@ try {
   await key('F8');
   await screen('interrupt', '');
 
+  await cdp('Page.navigate', { url: `${origin}/` });
+  await until('document.querySelector(".twisting-ribbon")?.width > 0');
+  assert.equal(await evaluate(`document.querySelectorAll('.hero-instrument, .site-header a[href="#film"], .site-header a[href="/demo/"]').length`), 0);
+  assert.equal(await evaluate(`document.querySelectorAll('.liquid-link[href="/demo/"]').length`), 2);
+  assert.equal(await evaluate('document.querySelectorAll("#faq button").length'), 5);
+  await evaluate('document.querySelector(".stats").scrollIntoView()');
+  await until('document.querySelector(".stats-count [aria-hidden]")?.textContent === "53,87,905+"');
+  await evaluate('document.querySelectorAll("#faq button")[0].click()');
+  assert.equal(await evaluate('document.querySelectorAll("#faq button")[0].ariaExpanded'), 'true');
+  await evaluate('document.querySelectorAll("#faq button")[1].click()');
+  assert.equal(await evaluate('document.querySelectorAll("#faq button")[0].ariaExpanded'), 'false');
+  assert.equal(await evaluate('document.querySelectorAll("#faq button")[1].ariaExpanded'), 'true');
+  assert(await evaluate('document.querySelector("footer").textContent.includes("Designed and developed by Pranav © 2026")'));
+  assert(await evaluate(`!!document.querySelector('link[href="/safeword-mark-v2.svg"]')`));
+  assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+  if (output) {
+    await evaluate('window.scrollTo(0, 0)');
+    const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+    await writeFile(`${output}/ribbon-mobile.png`, Buffer.from(data, 'base64'));
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
+    await wait(220);
+    const desktop = await cdp('Page.captureScreenshot', { format: 'png' });
+    await writeFile(`${output}/ribbon-desktop.png`, Buffer.from(desktop.data, 'base64'));
+  }
+
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('Verified two contacts, both selection points, two digit warnings, a private-data takeover, the sample call, and a stable action position.');
+  console.log('Verified the unchanged call flow, both demo links, ribbon, India-format counter, five FAQs, mobile width, favicon, and footer.');
 } finally {
   ws.close();
 }

@@ -46,6 +46,7 @@
     #close .brand svg { width: 214px; height: 192px; color: #365b82; }
     #close p { position: absolute; left: 181px; top: 577px; font-size: 48px; font-weight: 680; letter-spacing: -.065em; }
     #close .small { position: absolute; left: 181px; top: 823px; }
+    .outro-ribbon { position: absolute; inset: auto 0 0; width: 1920px; height: 248px; }
   </style>
 </head>
 <body>
@@ -67,7 +68,7 @@
       <div class="meter-line"><i></i></div>
       <div class="phone"><video id="device" class="clip" data-start="4" data-duration="21" data-track-index="1" src="capture.mp4" muted playsinline></video></div>
     </section>
-    <section class="scene" id="close"><div class="frame"></div><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>SafeWord</div><p>Speech stays on your device.</p><div class="small">Stop before you share</div></section>
+    <section class="scene" id="close"><canvas class="outro-ribbon" width="1920" height="248" aria-hidden="true"></canvas><div class="frame"></div><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>SafeWord</div><p>Speech stays on your device.</p><div class="small">Stop before you share</div></section>
     <audio id="score" class="clip" data-start="0" data-duration="30" data-track-index="2" src="score.wav"></audio>
   </main>
   <script>
@@ -86,6 +87,32 @@
       svg.append(line);
     }
     gsap.set('#show, #close, #show .shade, #warn, #stop, #verify, #escape', { autoAlpha: 0 });
+    const ribbon = document.querySelector('.outro-ribbon').getContext('2d');
+    const ribbonMotion = { phase: 0 };
+    function drawRibbon() {
+      const phase = ribbonMotion.phase;
+      ribbon.clearRect(0, 0, 1920, 248);
+      let previous;
+      for (let i = 0; i <= 150; i++) {
+        const p = i / 150;
+        const x = p * 2540 - 310;
+        const y = 159 + 40 * Math.sin(p * Math.PI * 3.5 + phase) + 10 * Math.sin(p * Math.PI * 7 + phase * 1.35);
+        const twist = Math.cos(p * Math.PI * 6 + phase * .75);
+        const point = [x, y + 26 * twist, y - 26 * twist];
+        if (previous) {
+          const weight = Math.abs(twist);
+          ribbon.fillStyle = `rgb(${Math.round(200 - 104 * weight)},${Math.round(217 - 89 * weight)},${Math.round(233 - 64 * weight)})`;
+          ribbon.beginPath();
+          ribbon.moveTo(previous[0], previous[1]);
+          ribbon.lineTo(point[0], point[1]);
+          ribbon.lineTo(point[0], point[2]);
+          ribbon.lineTo(previous[0], previous[2]);
+          ribbon.fill();
+        }
+        previous = point;
+      }
+    }
+    drawRibbon();
     const tl = gsap.timeline({ paused: true });
     tl.from('.problem-copy h1', { y: 28, duration: .54, ease: 'power3.out' }, 0)
       .from('.problem-copy p:last-child', { autoAlpha: 0, y: 16, duration: .45 }, .42)
@@ -113,6 +140,7 @@
       .set('#close', { autoAlpha: 1 }, 25)
       .from('#close .brand', { y: 26, duration: .64, ease: 'power3.out', immediateRender: false }, 25)
       .from('#close p, #close .small', { autoAlpha: 0, y: 18, duration: .48, stagger: .11, immediateRender: false }, 25.2)
+      .to(ribbonMotion, { phase: 2.5, duration: 5, ease: 'none', onUpdate: drawRibbon }, 25)
       .set('#close', { opacity: 1 }, 30);
     window.__timelines = { safeword: tl };
   </script>

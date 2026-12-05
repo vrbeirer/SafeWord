@@ -1,17 +1,38 @@
 # SafeWord
 
-SafeWord listens for signs that a caller is pressuring you to share private information. It gives a gentle warning for an unexplained digit sequence, a second warning if you’re still reading digits after three seconds, and a full-screen pause when it recognizes signs of sensitive information. Signs of panic and rapid agreement can also trigger the pause.
+**Stop before you share.** SafeWord gives you a moment to think when a caller rushes you to share a private code.
 
-[Open SafeWord](https://safeword-tau.vercel.app/) · [Live demo](https://safeword-tau.vercel.app/demo/) · [Sample call](https://safeword-tau.vercel.app/demo/?sample=1)
+[Visit SafeWord](https://safeword-call.vercel.app/) · [Try the live demo](https://safeword-call.vercel.app/demo/) · [Play a sample call](https://safeword-call.vercel.app/demo/?sample=1)
 
-## Try it
+## One call. One pause.
 
-1. Save a name, relationship, and private question and answer for each trusted person.
-2. Open the demo directly in an up-to-date desktop Google Chrome tab. Pick a person now or after an alert. Start listening and let Chrome download its English speech pack if prompted.
-3. Spell a name or say “my phone number is” followed by a made-up number. Then say “my OTP is four nine two seven six one” to try the full alert.
-4. Pick who you’re checking, ask the saved question, and try the simulated call drop and SMS. Use **Play sample call** from the sample link if the microphone is unavailable.
+[![Play the 30-second SafeWord film](app/public/film-poster.webp)](https://safeword-call.vercel.app/safeword-film.mp4)
 
-SafeWord processes speech on-device and saves trusted people in the browser. A phone app that can alert someone during a real call is the next milestone. The current browser demo can be opened alongside a call with headphones. Test microphone sharing on the device you’ll present with.
+[Watch the 30-second launch film](https://safeword-call.vercel.app/safeword-film.mp4) · [Film storyboard](film/plan.md)
+
+## The protection flow
+
+```mermaid
+flowchart LR
+    A[Start listening] --> B[On-device speech recognition]
+    B --> C{What did SafeWord hear?}
+    C -->|Name spelling or a labeled phone number| B
+    C -->|Unexplained digit sequence| D[Show a warning]
+    D -->|Digits continue after 3 seconds| E[Show a second warning]
+    E --> B
+    C -->|Private code, panic, or rapid agreement| F[Show STOP]
+    F --> G[Choose a trusted person and ask the saved question]
+    G -->|Answer matches| H[Finish the check]
+    G -->|Answer fails| I[Demo an exit and a simulated SMS]
+```
+
+## Demo in three moves
+
+1. **Set up.** Add a trusted person, their relationship to you, and a private question and answer. You can choose who to check before the call or when an alert appears.
+2. **Test.** Open the demo in desktop Google Chrome and click **Start listening**. Say a made-up phone number, then say “my OTP is four nine two seven six one.” Chrome may prompt you to download its English speech pack.
+3. **Check.** From **STOP**, choose the person, ask their question, and try the exit. The call drop and SMS are simulated.
+
+The microphone and detection run in the browser. Only trusted-person details are saved locally. The next milestone is testing an on-device alert in a phone app during a real call.
 
 ## Run locally
 
@@ -21,4 +42,6 @@ npm run dev
 npm test
 ```
 
-Vercel builds the static React app from `main` using `npm run build`. The landing page and demo are separate pages. The [film plan](film/plan.md) describes the new 30-second cut, which records the demo’s labeled sample call.
+Vercel deploys `main` as a static React site. The landing page and `/demo/` load separately. The hero ribbon, liquid buttons, counter, and accordion are adapted from VengeanceUI. [Component credits](THIRD_PARTY_NOTICES.md)
+
+Designed and developed by Pranav © 2026.

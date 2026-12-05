@@ -2,23 +2,22 @@ import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Arrow, Brand } from './brand.jsx';
+import { Brand } from './brand.jsx';
+import { FAQAccordion, LiquidLink, StatsCounter, TwistingRibbon } from './landing-ui.jsx';
 import './theme.css';
 import './home.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const bars = [3, 5, 4, 10, 16, 8, 26, 42, 20, 34, 65, 109, 76, 35, 22, 43, 83, 135, 93, 51, 21, 33, 66, 102, 63, 26, 14, 5, 2, 2, 2, 2, 2, 2, 2];
+const governmentSource = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674&lang=1&reg=1';
 
-function SignalTrace() {
-  return <svg className="signal-trace" viewBox="0 0 450 300" aria-hidden="true">
-    <path d="M12 150H438" stroke="#d0dce7" />
-    {bars.map((height, index) => <line key={index} x1={19 + index * 12} x2={19 + index * 12} y1={150 - height / 2} y2={150 + height / 2} stroke={index < 28 ? '#365b82' : '#8ba2b8'} strokeWidth={index < 28 ? 5 : 3} strokeLinecap="round" />)}
-    <line x1="348" x2="348" y1="34" y2="261" stroke="#365b82" strokeDasharray="4 5" />
-    <rect x="321" y="260" width="54" height="24" rx="3" fill="#365b82" />
-    <text x="348" y="276" textAnchor="middle" fill="white" fontSize="10" fontFamily="monospace" letterSpacing="1.1">PAUSE</text>
-  </svg>;
-}
+const faqs = [
+  { question: 'What makes SafeWord show STOP?', answer: 'Signs of sensitive information, such as a spoken OTP or card number, can trigger STOP. Panic phrases and quick repeated agreement can also trigger it. An unexplained string of digits gets a warning first.' },
+  { question: 'Does SafeWord record or upload my calls?', answer: 'Speech is processed on your device. SafeWord saves your trusted people in this browser and keeps audio and transcripts out of storage.' },
+  { question: 'Which browser should I use?', answer: 'Open SafeWord directly in desktop Google Chrome. Chrome may ask you to download an English speech pack. The sample call works without microphone access.' },
+  { question: 'Can SafeWord tell who is calling?', answer: 'You choose a trusted person and ask your shared question. SafeWord shows the question you saved. You decide whether the answer checks out.' },
+  { question: 'Will it hang up or send a real text?', answer: 'The browser demo simulates the dropped call and SMS. During a real call, hang up yourself and call back using a number you already trust.' }
+];
 
 const steps = [
   { title: 'Set up your trusted people', text: 'Save a private question and answer for each person you want to verify.' },
@@ -35,7 +34,6 @@ function Home() {
         y: 28, autoAlpha: 0, duration: 0.58, ease: 'power2.out', clearProps: 'opacity,visibility,transform',
         scrollTrigger: { trigger: element, start: 'top 94%', once: true }
       }));
-      gsap.to('.field-scan', { xPercent: 82, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.65 } });
     });
     return () => motion.revert();
   }, []);
@@ -45,23 +43,22 @@ function Home() {
     <div className="opening">
       <header className="site-header wrap">
         <Brand />
-        <nav aria-label="Main navigation"><a href="#film">Film</a><a href="#how">How it works</a><a href="#future">What’s next</a></nav>
-        <a className="button header-demo" href="/demo/">Try the demo <Arrow diagonal /></a>
+        <nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#future" className="roadmap-link">What’s next</a><a href="#faq">FAQ</a></nav>
       </header>
       <main id="main">
-        <section className="hero wrap">
-          <div className="hero-copy">
+        <section className="hero">
+          <TwistingRibbon />
+          <div className="hero-copy wrap">
             <div className="eyebrow" data-hero-enter><span className="dot"/> Protection during a call</div>
             <h1 data-hero-enter>Stop before<br/>you <em>share.</em></h1>
             <p data-hero-enter>When a caller rushes you to share a code, SafeWord gives you a moment to pause and check.</p>
-            <div className="hero-action" data-hero-enter><a className="button" href="/demo/">Try the live demo <Arrow /></a><a href="#film" className="film-link">Watch the 30-second film</a></div>
+            <div className="hero-action" data-hero-enter><LiquidLink>Try the live demo</LiquidLink><a href="#film" className="film-link">Watch the 30-second film</a></div>
           </div>
-          <div className="hero-instrument" aria-label="Illustration of a voice signal being interrupted">
-            <div className="instrument-top"><span>Voice signal</span><span><i/> On-device</span></div>
-            <SignalTrace />
-            <div className="field-scan" aria-hidden="true" />
-            <div className="reticle reticle-nw"/><div className="reticle reticle-ne"/><div className="reticle reticle-sw"/><div className="reticle reticle-se"/>
-            <div className="instrument-bottom"><span>Speech stays on your device</span><svg viewBox="0 0 64 20" aria-hidden="true" fill="none"><path d="M1 10h12l4-7 4 14 5-11 4 4h11m8-8v16m7-16v16" stroke="currentColor" strokeWidth="1.5"/></svg></div>
+        </section>
+        <section className="stats" aria-labelledby="stats-title">
+          <div className="wrap stats-layout" data-reveal>
+            <div><h2 className="eyebrow" id="stats-title">Cyber fraud complaints in India</h2><StatsCounter value={5387905} /></div>
+            <div className="stats-notes"><p>Reported on the National Cyber Crime Reporting Portal from FY 2023–24 through FY 2025–26.</p><p>One person may file more than one complaint. <a href={governmentSource}>Ministry of Home Affairs figures ↗</a></p></div>
           </div>
         </section>
         <section id="film" className="film section" aria-labelledby="film-title">
@@ -92,12 +89,18 @@ function Home() {
             <div className="future-copy" data-reveal>
               <div><h3>Today</h3><p>The browser demo shows what an on-device pause feels like.</p></div>
               <div><h3>Next</h3><p>A phone app you set up once. The first milestone is a private alert you can see or feel during a real call. Caller context can come later.</p></div>
-              <a className="button" href="/demo/">Enter the live demo <Arrow diagonal /></a>
+              <LiquidLink>Enter the live demo</LiquidLink>
             </div>
           </div>
         </section>
+        <section id="faq" className="faq section" aria-labelledby="faq-title">
+          <div className="wrap faq-layout">
+            <h2 id="faq-title" data-reveal>Frequently asked questions.</h2>
+            <div data-reveal><FAQAccordion items={faqs} /></div>
+          </div>
+        </section>
       </main>
-      <footer className="wrap site-footer"><Brand/><a href="#main">Back to top ↑</a></footer>
+      <footer className="wrap site-footer"><Brand/><p>Designed and developed by Pranav © 2026</p><a href="#main">Back to top ↑</a></footer>
     </div>
   </>;
 }
