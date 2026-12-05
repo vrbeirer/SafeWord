@@ -2,6 +2,8 @@
 
 SafeWord listens for spoken digit sequences, rapid agreement, and panic phrases. It pauses listening at the first match and shows your private question. If the caller cannot answer, SafeWord can display a simulated call drop and SMS confirmation.
 
+[Open SafeWord](https://safeword-tau.vercel.app/)
+
 ## Run locally
 
 ```powershell
@@ -19,4 +21,4 @@ SafeWord uses only the browser’s local speech recognition mode. The web page c
 3. Select **Ask the codeword**, then **They didn’t**, then **Show call drop**. The simulated SMS confirmation uses your contact’s name.
 4. If the microphone fails, open [demo mode](http://127.0.0.1:8765/?demo=1) and press **F8** after setup. It opens the same interrupt screen.
 
-Run detector tests with `node --test tests/detect.test.mjs`. Deploy the repository root to Vercel using the included configuration, which publishes only `app/`.
+Run detector tests with `node --test tests/detect.test.mjs`. Vercel deploys the `main` branch using the included configuration, which publishes only `app/`.
