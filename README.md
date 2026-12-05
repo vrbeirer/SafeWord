@@ -1,47 +1,61 @@
-# SafeWord
-
-**Stop before you share.** SafeWord gives you a moment to think when a caller rushes you to share a private code.
-
-[Visit SafeWord](https://safeword-call.vercel.app/) · [Try the live demo](https://safeword-call.vercel.app/demo/) · [Play a sample call](https://safeword-call.vercel.app/demo/?sample=1)
+<p align="center"><img src="app/public/safeword-mark-v2.svg" width="72" height="72" alt=""></p>
+<h1 align="center">SafeWord</h1>
+<p align="center"><strong>Stop before you share.</strong><br>A private pause when a caller pressures you to read out a code.</p>
+<p align="center"><a href="https://safeword-call.vercel.app/">Visit SafeWord</a> · <a href="https://safeword-call.vercel.app/demo/"><strong>Try the live demo</strong></a> · <a href="https://safeword-call.vercel.app/demo/?sample=1">Play a sample call</a></p>
 
 ## One call. One pause.
 
 [![Play the 30-second SafeWord film](app/public/film-poster.webp)](https://safeword-call.vercel.app/safeword-film.mp4)
 
-[Watch the 30-second launch film](https://safeword-call.vercel.app/safeword-film.mp4) · [Film storyboard](film/plan.md)
+[Watch the 30-second film](https://safeword-call.vercel.app/safeword-film.mp4) · [See the storyboard](film/plan.md)
 
-## The protection flow
+## During a call
+
+![SafeWord on a sample call, showing a warning, the call flagged STOP screen, and a private question](docs/demo-flow.webp)
+
+| Warn | Flag | Check |
+| --- | --- | --- |
+| An unexplained string of digits gets a warning. If the digits continue after three seconds, it gets one more. | More digits after the second warning bring up **Call flagged · STOP**. Signs of a private code, panic, or rapid agreement can trigger **STOP** immediately. | Ask the private question you saved for the person they claim to be. The demo simulates a dropped call and SMS when you choose to exit. |
+
+<details>
+<summary><strong>See the detection flow</strong></summary>
 
 ```mermaid
-flowchart LR
-    A[Start listening] --> B[On-device speech recognition]
-    B --> C{What did SafeWord hear?}
-    C -->|Name spelling or a labeled phone number| B
-    C -->|Unexplained digit sequence| D[Show a warning]
-    D -->|Digits continue after 3 seconds| E[Show a second warning]
-    E -->|More digits after the second warning| F
-    C -->|Private code, panic, or rapid agreement| F[Show STOP]
-    F --> G[Choose a trusted person and ask the saved question]
-    G -->|Answer matches| H[Finish the check]
-    G -->|Answer fails| I[Demo an exit and a simulated SMS]
+flowchart TD
+    A[Start listening] --> B{On-device speech checks}
+    B -->|Spelled name or labeled phone number| A
+    B -->|Unexplained digits| C[First warning]
+    C -->|Digits continue after 3 seconds| D[Second warning]
+    D -->|More digits| E["Call flagged · STOP"]
+    B -->|Private code, panic, or rapid agreement| E
+    E --> F["Ask a trusted person's private question"]
+    F -->|Answer matches| G[Finish the check]
+    F -->|Answer fails| H[Simulate a call drop and SMS]
 ```
 
-## Demo in three moves
+</details>
 
-1. **Set up.** Add a trusted person, their relationship to you, and a private question and answer. You can choose who to check before the call or when an alert appears.
-2. **Test.** Open the demo in desktop Google Chrome and click **Start listening**. Say a made-up phone number, then say “my OTP is four nine two seven six one.” Chrome may prompt you to download its English speech pack.
-3. **Check.** From **STOP**, choose the person, ask their question, and try the exit. The call drop and SMS are simulated.
+## Try it in a minute
 
-The microphone and detection run in the browser. Only trusted-person details are saved locally. The next milestone is testing an on-device alert in a phone app during a real call.
+1. **Add a trusted person.** Save their relationship to you and a private question and answer.
+2. **Start listening in desktop Chrome.** Say “my OTP is four nine two seven six one.” Chrome may prompt you to download its English speech pack. Use the [sample call](https://safeword-call.vercel.app/demo/?sample=1) to try the flow without a mic.
+3. **Check who’s calling.** Choose the person and ask the question when **STOP** appears.
 
-## Run locally
+Speech processing stays on-device. The browser saves only your trusted-person details. The next milestone is testing a private alert during a real call in a phone app.
 
-```powershell
+<details>
+<summary><strong>Run locally</strong></summary>
+
+```sh
 npm ci
 npm run dev
 npm test
 ```
 
-Vercel deploys `main` as a static React site. The landing page and `/demo/` load separately. The hero ribbon, liquid buttons, counter, and accordion are adapted from VengeanceUI. [Component credits](THIRD_PARTY_NOTICES.md)
+Vercel deploys `main` as a static React site. The landing page and `/demo/` load separately. [Component credits](THIRD_PARTY_NOTICES.md)
 
-Designed and developed by Pranav © 2026.
+</details>
+
+---
+
+<p align="center">Designed and developed by Pranav © 2026</p>
